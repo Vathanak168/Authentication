@@ -1,22 +1,26 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
-from app.config import settings
+from sqlalchemy import create_engine , event
+from sqlalchemy.orm import sessionmaker , declarative_base
+import urllib.parse
+from .core.config import settings
 
-# SQLite is single-threaded by default, we bypass checking for same thread
-connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
+engine_kwargs = {"echo": True , "pool_pre_ping": True}
 
-engine = create_engine(
-    settings.DATABASE_URL, connect_args=connect_args
-)
+if settings.DB_TYPE == "postgresql":
+    DB_PASSWORD_ENCODED = urllib.parse.quote_plus(settings.DB_PASSWORD)
+    DATABASE_URL = f"postgresql://{settings.DB_USER}:{DB_PASSWORD_ENCODED}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+elif settings.DB_TYPE == "mysql":
+    DB_PASSWORD_ENCODED = urllib.parse.quote_plus(settings.DB_PASSWORD)
+    DATABASE_URL = f"mysql+pymysql://{settings.DB_USER}:{DB_PASSWORD_ENCODED}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
+
+else:
+    raise ValueError("Unsupported DB_TYPE. Please set DB_TYPE to either 'postgresql' or 'mysql'.")
+
+engine = create_engine(DATABASE_URL , **engine_kwargs)
+SessionLocal = sessionmaker(autocommit=False , autoflush=False , bind=engine)
 Base = declarative_base()
 
-# Dependency to get db session in endpoints
 def get_db():
     db = SessionLocal()
     try:

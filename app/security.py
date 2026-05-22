@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Union, Any
 from jose import jwt
 import bcrypt
-from app.config import settings
+from app.core.config import settings
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plain password against its hashed database version using direct bcrypt"""

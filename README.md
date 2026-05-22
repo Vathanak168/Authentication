@@ -36,6 +36,13 @@ Using PowerShell:
 .\.venv\Scripts\uvicorn app.main:app --reload
 ```
 
+Using uv dependency:
+```powershell
+ uv sync #for install library
+ 
+```
+
+
 Using CMD:
 ```cmd
 .venv\Scripts\uvicorn app.main:app --reload
